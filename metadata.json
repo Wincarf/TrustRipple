@@ -1,0 +1,5 @@
+{
+  "name": "TrustRipple: Decentralized Reputation on XRPL",
+  "description": "A dashboard to view and issue soulbound reputation NFTs on the XRP Ledger. This MVP simulates XRPL interactions to demonstrate the core concept of a decentralized trust profile.",
+  "requestFramePermissions": []
+}
