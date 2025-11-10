@@ -2,11 +2,10 @@
 <img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
 </div>
 
-# Run and deploy your AI Studio app
-
-This contains everything you need to run your app locally.
-
-View your app in AI Studio: https://ai.studio/apps/drive/1Vav8Qy2epjS2MBoPRyNHWBMV6iJx-q3C
+# Feito no Google AI Studio
+# Trustrippler
+Problema: Quando você compra uma roupa em um site como a shopee, a reputação do vendedor é verificada apenas pelo site, e pelo o que os usuários publicam.
+Trustrippler é uma plataforma que utiliza a tecnologia blockchain para garantir a reputação dos usuários em um único sistema, com um score de risco, que será verificada pela comunidade.
 
 ## Run Locally
 
