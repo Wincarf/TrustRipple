@@ -1,45 +1,56 @@
 
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import type { ReputationNft } from '../types';
 import { ReviewType } from '../types';
 import { CheckCircleIcon } from './icons/CheckCircleIcon';
 import { MinusCircleIcon } from './icons/MinusCircleIcon';
 import { XCircleIcon } from './icons/XCircleIcon';
+import { TRUST_SCORE_CONFIG, SCORE_THRESHOLDS } from '../hooks/useMockXrpl';
 
 interface ProfileDashboardProps {
   address: string;
   reputationData: ReputationNft[];
 }
 
+type ReviewTypeKey = keyof typeof REVIEW_TYPE_CONFIG;
+
+const REVIEW_TYPE_CONFIG = {
+  [ReviewType.Positive]: {
+    icon: CheckCircleIcon,
+    bgColor: 'bg-green-500/10',
+    borderColor: 'border-green-500/30',
+    textColor: 'text-green-400',
+    label: 'Positive Review',
+  },
+  [ReviewType.Neutral]: {
+    icon: MinusCircleIcon,
+    bgColor: 'bg-yellow-500/10',
+    borderColor: 'border-yellow-500/30',
+    textColor: 'text-yellow-400',
+    label: 'Neutral Review',
+  },
+  [ReviewType.Negative]: {
+    icon: XCircleIcon,
+    bgColor: 'bg-red-500/10',
+    borderColor: 'border-red-500/30',
+    textColor: 'text-red-400',
+    label: 'Negative Review',
+  },
+};
+
 const ReputationCard: React.FC<{ nft: ReputationNft }> = ({ nft }) => {
-  const typeDetails = {
-    [ReviewType.Positive]: {
-      icon: <CheckCircleIcon className="w-6 h-6 text-green-500" />,
-      bgColor: 'bg-green-500/10',
-      borderColor: 'border-green-500/30',
-      textColor: 'text-green-400'
-    },
-    [ReviewType.Neutral]: {
-      icon: <MinusCircleIcon className="w-6 h-6 text-yellow-500" />,
-      bgColor: 'bg-yellow-500/10',
-      borderColor: 'border-yellow-500/30',
-      textColor: 'text-yellow-400'
-    },
-    [ReviewType.Negative]: {
-      icon: <XCircleIcon className="w-6 h-6 text-red-500" />,
-      bgColor: 'bg-red-500/10',
-      borderColor: 'border-red-500/30',
-      textColor: 'text-red-400'
-    },
-  }[nft.type];
+  const config = REVIEW_TYPE_CONFIG[nft.type as ReviewTypeKey];
+  const IconComponent = config.icon;
 
   return (
-    <div className={`p-4 rounded-lg border ${typeDetails.borderColor} ${typeDetails.bgColor} transition-shadow hover:shadow-lg`}>
+    <div className={`p-4 rounded-lg border ${config.borderColor} ${config.bgColor} transition-shadow hover:shadow-lg`}>
       <div className="flex items-start gap-4">
-        <div className="flex-shrink-0">{typeDetails.icon}</div>
+        <div className="flex-shrink-0">
+          <IconComponent className={`w-6 h-6 ${config.textColor}`} />
+        </div>
         <div className="flex-grow">
           <div className="flex justify-between items-center">
-            <p className={`font-bold text-sm ${typeDetails.textColor}`}>{nft.type} Review</p>
+            <p className={`font-bold text-sm ${config.textColor}`}>{config.label}</p>
             <p className="text-xs text-gray-500">{new Date(nft.timestamp).toLocaleDateString()}</p>
           </div>
           <p className="mt-2 text-gray-300 text-sm">"{nft.comment}"</p>
@@ -55,13 +66,19 @@ const ReputationCard: React.FC<{ nft: ReputationNft }> = ({ nft }) => {
 export const ProfileDashboard: React.FC<ProfileDashboardProps> = ({ address, reputationData }) => {
   const trustScore = useMemo(() => {
     return reputationData.reduce((score, nft) => {
-      if (nft.type === ReviewType.Positive) return score + 10;
-      if (nft.type === ReviewType.Negative) return score - 5;
-      return score;
-    }, 100); // Base score
+      if (nft.type === ReviewType.Positive) return score + TRUST_SCORE_CONFIG.positiveWeight;
+      if (nft.type === ReviewType.Negative) return score + TRUST_SCORE_CONFIG.negativeWeight;
+      return score + TRUST_SCORE_CONFIG.neutralWeight;
+    }, TRUST_SCORE_CONFIG.baseScore);
   }, [reputationData]);
 
-  const scoreColor = trustScore >= 100 ? 'text-green-500' : trustScore > 50 ? 'text-yellow-500' : 'text-red-500';
+  const getScoreColor = (score: number): string => {
+    if (score >= SCORE_THRESHOLDS.excellent) return 'text-green-500';
+    if (score > SCORE_THRESHOLDS.good) return 'text-yellow-500';
+    return 'text-red-500';
+  };
+
+  const scoreColor = getScoreColor(trustScore);
 
   return (
     <div className="space-y-6">

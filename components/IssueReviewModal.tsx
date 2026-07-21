@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import type { ReviewSubmission } from '../types';
 import { ReviewType } from '../types';
 
@@ -9,6 +9,12 @@ interface IssueReviewModalProps {
   onSubmit: (submission: ReviewSubmission) => void;
   issuerAddress: string;
 }
+
+const REVIEW_TYPE_OPTIONS = [
+  { key: 'Positive', value: ReviewType.Positive, label: 'Positive' },
+  { key: 'Neutral', value: ReviewType.Neutral, label: 'Neutral' },
+  { key: 'Negative', value: ReviewType.Negative, label: 'Negative' },
+];
 
 export const IssueReviewModal: React.FC<IssueReviewModalProps> = ({ isOpen, onClose, onSubmit, issuerAddress }) => {
   const [targetAddress, setTargetAddress] = useState('');
@@ -27,7 +33,7 @@ export const IssueReviewModal: React.FC<IssueReviewModalProps> = ({ isOpen, onCl
       type: reviewType,
       comment,
     });
-    // Reset form
+    
     setTargetAddress('');
     setReviewType(ReviewType.Positive);
     setComment('');
@@ -59,18 +65,18 @@ export const IssueReviewModal: React.FC<IssueReviewModalProps> = ({ isOpen, onCl
           <div>
             <label className="block text-sm font-medium text-gray-300 mb-2">Review Type</label>
             <div className="grid grid-cols-3 gap-2">
-              {(Object.keys(ReviewType) as Array<keyof typeof ReviewType>).map(key => (
+              {REVIEW_TYPE_OPTIONS.map(option => (
                 <button
-                  key={key}
+                  key={option.key}
                   type="button"
-                  onClick={() => setReviewType(ReviewType[key])}
+                  onClick={() => setReviewType(option.value)}
                   className={`py-2 px-4 rounded-lg text-sm font-semibold transition ${
-                    reviewType === ReviewType[key]
+                    reviewType === option.value
                       ? 'bg-brand-primary text-white'
                       : 'bg-gray-700 hover:bg-gray-600 text-gray-300'
                   }`}
                 >
-                  {ReviewType[key]}
+                  {option.label}
                 </button>
               ))}
             </div>

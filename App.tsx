@@ -1,11 +1,12 @@
 
-import React, { useState, useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { Header } from './components/Header';
 import { ProfileDashboard } from './components/ProfileDashboard';
 import { IssueReviewModal } from './components/IssueReviewModal';
 import { useMockXrpl } from './hooks/useMockXrpl';
 import type { ReputationNft, ReviewSubmission } from './types';
 import { PlusIcon } from './components/icons/PlusIcon';
+import { DEMO_ISSUER_ADDRESS } from './hooks/useMockXrpl';
 
 const App: React.FC = () => {
   const { reputationNfts, fetchReputationForAddress, issueReputation, isLoading, error } = useMockXrpl();
@@ -28,7 +29,7 @@ const App: React.FC = () => {
   const handleIssueReview = async (submission: ReviewSubmission) => {
     await issueReputation(submission);
     setIsModalOpen(false);
-    // Refresh data if viewing the affected profile
+    
     if (submission.targetAddress === searchedAddress) {
       const data = await fetchReputationForAddress(searchedAddress);
       setProfileData(data);
@@ -90,7 +91,7 @@ const App: React.FC = () => {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onSubmit={handleIssueReview}
-        issuerAddress="rDemoIssuer" // In a real app, this would be the connected wallet
+        issuerAddress={DEMO_ISSUER_ADDRESS}
       />
     </div>
   );
