@@ -3,7 +3,7 @@ import { useState, useCallback } from 'react';
 import type { ReputationNft, ReviewSubmission } from '../types';
 import { ReviewType } from '../types';
 
-const MOCK_DATA: ReputationNft[] = [
+export const MOCK_INITIAL_DATA: ReputationNft[] = [
   {
     id: 'nft_1',
     issuerAddress: 'rIssuer1...',
@@ -36,7 +36,7 @@ const MOCK_DATA: ReputationNft[] = [
     comment: 'Paid promptly, clear instructions. A great client to work with.',
     timestamp: '2023-11-01T11:00:00Z',
   },
-   {
+  {
     id: 'nft_5',
     issuerAddress: 'rIssuer4...',
     targetAddress: 'rDemoRecipient',
@@ -46,8 +46,22 @@ const MOCK_DATA: ReputationNft[] = [
   },
 ];
 
+export const TRUST_SCORE_CONFIG = {
+  baseScore: 100,
+  positiveWeight: 10,
+  negativeWeight: -5,
+  neutralWeight: 0,
+};
+
+export const SCORE_THRESHOLDS = {
+  excellent: 100,
+  good: 50,
+};
+
+export const DEMO_ISSUER_ADDRESS = 'rDemoIssuer';
+
 export const useMockXrpl = () => {
-  const [reputationNfts, setReputationNfts] = useState<ReputationNft[]>(MOCK_DATA);
+  const [reputationNfts, setReputationNfts] = useState<ReputationNft[]>(MOCK_INITIAL_DATA);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -61,7 +75,7 @@ export const useMockXrpl = () => {
           .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
         setIsLoading(false);
         resolve(filteredNfts);
-      }, 500); // Simulate network delay
+      }, 500);
     });
   }, [reputationNfts]);
 
@@ -86,7 +100,7 @@ export const useMockXrpl = () => {
         setReputationNfts(prevNfts => [newNft, ...prevNfts]);
         setIsLoading(false);
         resolve(newNft);
-      }, 750); // Simulate transaction time
+      }, 750);
     });
   }, []);
 
